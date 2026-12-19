@@ -1,6 +1,5 @@
 Namespace DTOs
 
-    ' Estado de reclamo tal como se devuelve en la API
     Public Class EstadoDto
 
         Public Property EstadoID As Integer

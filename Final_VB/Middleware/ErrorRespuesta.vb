@@ -4,10 +4,8 @@ Imports System.Text.Json.Serialization
 
 Namespace Middleware
 
-    ' Cuerpo uniforme de los errores: { estado, mensaje } y, solo en validaciones, errores
     Public Class ErrorRespuesta
 
-        ' Opciones compartidas: camelCase, sin escapar acentos y sin propiedades nulas
         Private Shared ReadOnly Opciones As New JsonSerializerOptions With {
             .PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
             .Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,

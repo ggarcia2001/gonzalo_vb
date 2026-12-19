@@ -55,16 +55,12 @@ Namespace Repositories
                 .FirstOrDefaultAsync()
         End Function
 
-        ' El NumeroReclamo depende del ReclamoID (identity), asi que se guarda en dos pasos dentro de
-        ' una transaccion: INSERT con un numero provisorio unico y despues UPDATE con el numero final.
-        ' Si algo falla antes del Commit, al liberar la transaccion se hace rollback y no queda ninguna fila provisoria.
         Public Async Function AgregarAsync(reclamo As Reclamo, generarNumero As Func(Of Reclamo, String)) As Task(Of Reclamo) Implements IReclamoRepository.AgregarAsync
             Dim estrategia As IExecutionStrategy = _context.Database.CreateExecutionStrategy()
 
             Dim operacion As Func(Of Task(Of Reclamo)) =
                 Async Function() As Task(Of Reclamo)
                     Using transaccion As IDbContextTransaction = Await _context.Database.BeginTransactionAsync()
-                        ' "TMP-" + 26 caracteres = 30, que es el maximo de NumeroReclamo
                         reclamo.NumeroReclamo = "TMP-" & Guid.NewGuid().ToString("N").Substring(0, 26)
                         _context.Reclamos.Add(reclamo)
                         Await _context.SaveChangesAsync()

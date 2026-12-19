@@ -8,7 +8,6 @@ Namespace Repositories
 
         Function GetByIdAsync(id As Integer) As Task(Of EstadoReclamo)
 
-        ' Busca un estado por su descripcion (por ejemplo "Pendiente"); Nothing si no existe
         Function GetByDescripcionAsync(descripcion As String) As Task(Of EstadoReclamo)
 
     End Interface

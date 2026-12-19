@@ -1,12 +1,4 @@
-﻿/*
-    Script de creacion de la base de datos ReclamosDB (SQL Server 2022 / Express).
-    Es idempotente: se puede ejecutar varias veces sin errores ni datos duplicados.
-
-    Ejecucion (el archivo esta guardado en UTF-8 con BOM, por eso -f 65001):
-        sqlcmd -S "localhost\SQLEXPRESS" -E -C -f 65001 -i "Scripts\ReclamosDB.sql"
-*/
-
-IF DB_ID(N'ReclamosDB') IS NULL
+﻿IF DB_ID(N'ReclamosDB') IS NULL
 BEGIN
     CREATE DATABASE ReclamosDB;
 END
@@ -14,8 +6,6 @@ GO
 
 USE ReclamosDB;
 GO
-
-/* ---------- Tablas ---------- */
 
 IF OBJECT_ID(N'dbo.CategoriasReclamos', N'U') IS NULL
 BEGIN
@@ -64,9 +54,6 @@ BEGIN
 END
 GO
 
-/* ---------- Datos iniciales ---------- */
-
--- Categorias: 4 activas y 1 inactiva (para probar la regla de categorias inactivas)
 INSERT INTO dbo.CategoriasReclamos (Nombre, Descripcion, Estado)
 SELECT v.Nombre, v.Descripcion, v.Estado
 FROM (VALUES
@@ -79,7 +66,6 @@ FROM (VALUES
 WHERE NOT EXISTS (SELECT 1 FROM dbo.CategoriasReclamos c WHERE c.Nombre = v.Nombre);
 GO
 
--- Estados: unico estado inicial
 INSERT INTO dbo.EstadosReclamos (Descripcion)
 SELECT v.Descripcion
 FROM (VALUES

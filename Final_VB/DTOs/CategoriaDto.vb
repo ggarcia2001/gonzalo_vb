@@ -1,6 +1,5 @@
 Namespace DTOs
 
-    ' Categoria tal como se devuelve en la API
     Public Class CategoriaDto
 
         Public Property CategoriaID As Integer
