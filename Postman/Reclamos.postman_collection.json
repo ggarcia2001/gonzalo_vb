@@ -1,0 +1,744 @@
+{
+  "info": {
+    "name": "API de Reclamos",
+    "description": "Pruebas de los 7 endpoints de la API de Reclamos. Ejecutar la colección completa en orden: el registro válido guarda reclamoID para la consulta por id.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Categorias",
+      "item": [
+        {
+          "name": "Listar categorías activas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Devuelve solo las 4 categorías activas', function () {",
+                  "    const lista = pm.response.json();",
+                  "    pm.expect(lista).to.be.an('array').with.lengthOf(4);",
+                  "    lista.forEach(function (c) { pm.expect(c.estado).to.eql(true); });",
+                  "});",
+                  "pm.test('La categoría inactiva (id 5) no está en el listado', function () {",
+                  "    const ids = pm.response.json().map(function (c) { return c.categoriaID; });",
+                  "    pm.expect(ids).to.not.include(5);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/categorias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "categorias"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener categoría 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Devuelve la categoría 1', function () {",
+                  "    const c = pm.response.json();",
+                  "    pm.expect(c.categoriaID).to.eql(1);",
+                  "    pm.expect(c.nombre).to.be.a('string').and.not.empty;",
+                  "    pm.expect(c.estado).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/categorias/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "categorias",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener categoría inactiva (5) - 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('El cuerpo tiene el formato {estado, mensaje}', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.estado).to.eql(404);",
+                  "    pm.expect(body.mensaje).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/categorias/5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "categorias",
+                "5"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener categoría inexistente (999) - 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('El cuerpo tiene el formato {estado, mensaje}', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.estado).to.eql(404);",
+                  "    pm.expect(body.mensaje).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/categorias/999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "categorias",
+                "999"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Estados",
+      "item": [
+        {
+          "name": "Listar estados",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Hay un solo estado y es Pendiente', function () {",
+                  "    const lista = pm.response.json();",
+                  "    pm.expect(lista).to.be.an('array').with.lengthOf(1);",
+                  "    pm.expect(lista[0].descripcion).to.eql('Pendiente');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/estados",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "estados"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener estado 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Devuelve el estado 1', function () {",
+                  "    const e = pm.response.json();",
+                  "    pm.expect(e.estadoID).to.eql(1);",
+                  "    pm.expect(e.descripcion).to.eql('Pendiente');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/estados/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "estados",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener estado inexistente (999) - 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('El cuerpo tiene el formato {estado, mensaje}', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.estado).to.eql(404);",
+                  "    pm.expect(body.mensaje).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/estados/999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "estados",
+                "999"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reclamos",
+      "item": [
+        {
+          "name": "Registrar reclamo válido - 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Incluye el header Location', function () {",
+                  "    pm.response.to.have.header('Location');",
+                  "    pm.expect(pm.response.headers.get('Location')).to.match(/\\/api\\/reclamos\\/\\d+$/);",
+                  "});",
+                  "pm.test('El número de reclamo tiene el formato REC-AAAA-NNNNNN', function () {",
+                  "    pm.expect(pm.response.json().numeroReclamo).to.match(/^REC-\\d{4}-\\d{6}$/);",
+                  "});",
+                  "pm.test('Nace en estado Pendiente y con los datos enviados', function () {",
+                  "    const r = pm.response.json();",
+                  "    pm.expect(r.estadoNombre).to.eql('Pendiente');",
+                  "    pm.expect(r.nombreSolicitante).to.eql('Juan Pérez');",
+                  "    pm.expect(r.categoriaID).to.eql(2);",
+                  "    pm.expect(r.categoriaNombre).to.be.a('string').and.not.empty;",
+                  "    pm.expect(r.fechaRegistro).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Guarda el reclamoID para las pruebas siguientes', function () {",
+                  "    const id = pm.response.json().reclamoID;",
+                  "    pm.expect(id).to.be.a('number');",
+                  "    pm.collectionVariables.set('reclamoID', id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reclamos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reclamos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreSolicitante\": \"Juan Pérez\",\n  \"documento\": \"12345678\",\n  \"asunto\": \"Cobro duplicado en la factura\",\n  \"categoriaID\": 2,\n  \"descripcion\": \"Me cobraron dos veces el mismo servicio en el último mes.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Registrar reclamo sin campos - 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('El cuerpo tiene el formato {estado, mensaje}', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.estado).to.eql(400);",
+                  "    pm.expect(body.mensaje).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Incluye la lista errores', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.errores).to.be.an('array').that.is.not.empty;",
+                  "});",
+                  "pm.test('Informa los 5 campos obligatorios', function () {",
+                  "    pm.expect(pm.response.json().errores).to.have.lengthOf(5);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reclamos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reclamos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Registrar reclamo con categoría inexistente (999) - 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('El cuerpo tiene el formato {estado, mensaje}', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.estado).to.eql(404);",
+                  "    pm.expect(body.mensaje).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reclamos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reclamos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreSolicitante\": \"Juan Pérez\",\n  \"documento\": \"12345678\",\n  \"asunto\": \"Cobro duplicado en la factura\",\n  \"categoriaID\": 999,\n  \"descripcion\": \"Me cobraron dos veces el mismo servicio en el último mes.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Registrar reclamo con categoría inactiva (5) - 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('El cuerpo tiene el formato {estado, mensaje}', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.estado).to.eql(400);",
+                  "    pm.expect(body.mensaje).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reclamos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reclamos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreSolicitante\": \"Juan Pérez\",\n  \"documento\": \"12345678\",\n  \"asunto\": \"Cobro duplicado en la factura\",\n  \"categoriaID\": 5,\n  \"descripcion\": \"Me cobraron dos veces el mismo servicio en el último mes.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Registrar reclamo enviando estadoID - 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('El cuerpo tiene el formato {estado, mensaje}', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.estado).to.eql(400);",
+                  "    pm.expect(body.mensaje).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reclamos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reclamos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreSolicitante\": \"Juan Pérez\",\n  \"documento\": \"12345678\",\n  \"asunto\": \"Cobro duplicado en la factura\",\n  \"categoriaID\": 2,\n  \"descripcion\": \"Me cobraron dos veces el mismo servicio en el último mes.\",\n  \"estadoID\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Registrar reclamo enviando fechaRegistro - 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('El cuerpo tiene el formato {estado, mensaje}', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.estado).to.eql(400);",
+                  "    pm.expect(body.mensaje).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reclamos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reclamos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreSolicitante\": \"Juan Pérez\",\n  \"documento\": \"12345678\",\n  \"asunto\": \"Cobro duplicado en la factura\",\n  \"categoriaID\": 2,\n  \"descripcion\": \"Me cobraron dos veces el mismo servicio en el último mes.\",\n  \"fechaRegistro\": \"2026-01-01T10:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Registrar reclamo con JSON malformado - 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('El cuerpo tiene el formato {estado, mensaje}', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.estado).to.eql(400);",
+                  "    pm.expect(body.mensaje).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Incluye la lista errores', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.errores).to.be.an('array').that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reclamos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reclamos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"nombreSolicitante\": \"Juan Pérez\", \"documento\": ",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Listar reclamos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Devuelve una lista con al menos un reclamo', function () {",
+                  "    pm.expect(pm.response.json()).to.be.an('array').that.is.not.empty;",
+                  "});",
+                  "pm.test('Cada reclamo trae los 11 campos del enunciado', function () {",
+                  "    const campos = [\"reclamoID\", \"numeroReclamo\", \"nombreSolicitante\", \"documento\", \"asunto\", \"categoriaID\", \"categoriaNombre\", \"descripcion\", \"estadoID\", \"estadoNombre\", \"fechaRegistro\"];",
+                  "    pm.response.json().forEach(function (r) {",
+                  "        campos.forEach(function (campo) { pm.expect(r).to.have.property(campo); });",
+                  "    });",
+                  "});",
+                  "pm.test('Los nombres de categoría y estado vienen resueltos', function () {",
+                  "    pm.response.json().forEach(function (r) {",
+                  "        pm.expect(r.categoriaNombre).to.be.a('string').and.not.empty;",
+                  "        pm.expect(r.estadoNombre).to.be.a('string').and.not.empty;",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reclamos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reclamos"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener reclamo por id (el registrado)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Devuelve el reclamo guardado en la variable reclamoID', function () {",
+                  "    const r = pm.response.json();",
+                  "    pm.expect(r.reclamoID).to.eql(Number(pm.collectionVariables.get('reclamoID')));",
+                  "    pm.expect(r.numeroReclamo).to.match(/^REC-\\d{4}-\\d{6}$/);",
+                  "    pm.expect(r.estadoNombre).to.eql('Pendiente');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reclamos/{{reclamoID}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reclamos",
+                "{{reclamoID}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener reclamo inexistente (999999) - 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('El cuerpo tiene el formato {estado, mensaje}', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.estado).to.eql(404);",
+                  "    pm.expect(body.mensaje).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reclamos/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reclamos",
+                "999999"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5110",
+      "type": "string"
+    },
+    {
+      "key": "reclamoID",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
