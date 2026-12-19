@@ -1,0 +1,233 @@
+=====================================================================
+ Final_VB - API de Reclamos
+ Pasos para ejecutar y casos de prueba
+=====================================================================
+
+---------------------------------------------------------------------
+ 1. REQUISITOS EN LA PC DONDE SE PRUEBA
+---------------------------------------------------------------------
+ - .NET 10 SDK  (verificar con:  dotnet --version   -> debe empezar con 10.)
+ - SQL Server Express con la instancia  localhost\SQLEXPRESS
+   (verificar que el servicio "SQL Server (SQLEXPRESS)" este iniciado)
+ - sqlcmd (viene con SQL Server) o SQL Server Management Studio (SSMS)
+ - Internet la primera vez (para que se descarguen los paquetes NuGet)
+ - Postman (opcional) o simplemente el navegador con Swagger
+ - El puerto 5110 debe estar libre
+
+ Si la instancia de SQL Server de la otra PC tiene otro nombre, editar
+ Final_VB\appsettings.json y cambiar solo el valor de "Server" dentro de
+ la cadena DefaultConnection. Ejemplos:
+     localhost                  (instancia por defecto)
+     (localdb)\MSSQLLocalDB     (LocalDB)
+
+---------------------------------------------------------------------
+ 2. PASAR EL PROYECTO POR PENDRIVE
+---------------------------------------------------------------------
+ Copiar la carpeta completa del proyecto:
+     C:\Users\Usuario\source\repos\Final_VB
+
+ Se pueden omitir las carpetas  bin  obj  y  .vs  (se regeneran solas).
+ IMPORTANTE: la base de datos NO viaja en el pendrive. En la otra PC hay
+ que crearla con el script del paso 3.
+
+---------------------------------------------------------------------
+ 3. CREAR LA BASE DE DATOS (una sola vez por PC)
+---------------------------------------------------------------------
+ Abrir una consola (CMD o PowerShell) en la carpeta raiz del proyecto
+ (la que contiene la carpeta Scripts) y ejecutar:
+
+     sqlcmd -S localhost\SQLEXPRESS -E -C -f 65001 -i Scripts\ReclamosDB.sql
+
+ Alternativa: abrir Scripts\ReclamosDB.sql en SSMS y ejecutarlo completo.
+
+ El script es idempotente: se puede correr varias veces sin errores ni
+ datos duplicados. Crea la base ReclamosDB con las tablas
+ CategoriasReclamos, EstadosReclamos y Reclamos, y carga:
+   - Categorias:  1 Atencion al cliente, 2 Facturacion, 3 Soporte tecnico,
+                  4 Servicio de entrega  (las 4 activas)
+                  5 Reclamos archivados  (INACTIVA, para probar la regla)
+   - Estados:     1 Pendiente
+
+ (El parametro -f 65001 es para que los acentos se carguen bien.)
+
+---------------------------------------------------------------------
+ 4. EJECUTAR LA API
+---------------------------------------------------------------------
+ Opcion A - Visual Studio
+     Abrir Final_VB.slnx, elegir el perfil "http" y presionar F5.
+
+ Opcion B - Terminal
+     cd Final_VB
+     dotnet run --launch-profile http
+
+ Cuando aparezca  Now listening on: http://localhost:5110  la API esta lista.
+     API:      http://localhost:5110
+     Swagger:  http://localhost:5110/swagger
+
+ Para detenerla: Ctrl + C en la terminal.
+
+---------------------------------------------------------------------
+ 5. FORMA DE PROBAR
+---------------------------------------------------------------------
+ a) Swagger (la mas simple): abrir http://localhost:5110/swagger, expandir
+    el endpoint, "Try it out", completar y "Execute".
+
+ b) Postman: importar  Postman\Reclamos.postman_collection.json  y ejecutar
+    la coleccion completa con el Runner, EN ORDEN. La variable baseUrl ya
+    apunta a http://localhost:5110 y la variable reclamoID se completa sola
+    con el reclamo que registra el primer POST valido.
+
+ c) Consola (PowerShell, usar curl.exe y no "curl"):
+        curl.exe -i http://localhost:5110/api/categorias
+        curl.exe -i http://localhost:5110/api/categorias/5
+
+ Formato de todos los errores:
+     { "estado": 404, "mensaje": "..." }
+ Los errores de validacion agregan la lista "errores".
+
+---------------------------------------------------------------------
+ 6. CASOS DE PRUEBA
+---------------------------------------------------------------------
+ Cuerpo JSON valido para el POST /api/reclamos:
+
+     {
+       "nombreSolicitante": "Juan Perez",
+       "documento": "4567890",
+       "asunto": "Problema con el servicio",
+       "categoriaID": 1,
+       "descripcion": "No puedo acceder al servicio solicitado."
+     }
+
+ --- CATEGORIAS ---------------------------------------------------------
+ CP-01  GET /api/categorias
+        Esperado: 200. Lista con 4 categorias (ids 1 a 4), ordenadas por
+        CategoriaID. NO aparece la categoria 5 (inactiva).
+
+ CP-02  GET /api/categorias/1
+        Esperado: 200 con los datos de la categoria 1.
+
+ CP-03  GET /api/categorias/5   (categoria inactiva)
+        Esperado: 404  "No encontramos la categoria con id 5."
+
+ CP-04  GET /api/categorias/999
+        Esperado: 404.
+
+ --- ESTADOS ------------------------------------------------------------
+ CP-05  GET /api/estados
+        Esperado: 200. Un solo estado: id 1, descripcion "Pendiente".
+
+ CP-06  GET /api/estados/1
+        Esperado: 200 con el estado Pendiente.
+
+ CP-07  GET /api/estados/999
+        Esperado: 404.
+
+ --- REGISTRAR RECLAMO (POST /api/reclamos) -----------------------------
+ CP-08  POST con el cuerpo valido de arriba.
+        Esperado: 201 Created.
+          - Cabecera Location apuntando a /api/reclamos/{id}
+          - numeroReclamo con formato REC-AAAA-NNNNNN
+            (ej. REC-2026-000001 si la base es nueva)
+          - estadoID 1, estadoNombre "Pendiente"
+          - fechaRegistro asignada por el servidor, sin fracciones de segundo
+          - categoriaNombre "Atencion al cliente"
+
+ CP-09  Segundo POST valido.
+        Esperado: 201 con un numeroReclamo distinto (el siguiente).
+
+ CP-10  POST con cuerpo vacio {}.
+        Esperado: 400 con 5 mensajes en "errores" (los 5 campos obligatorios).
+
+ CP-11  POST con textos que son solo espacios o cadenas vacias.
+        Esperado: 400 con mensajes de campo obligatorio.
+
+ CP-12  POST con campos fuera de limite:
+          nombreSolicitante de mas de 150 caracteres,
+          documento de mas de 30 caracteres,
+          asunto de mas de 150 caracteres.
+        Esperado: 400 indicando el limite (150 / 30 / 150).
+        (Con exactamente 150 / 30 / 150 caracteres debe aceptar: 201.)
+
+ CP-13  POST con categoriaID 999 (no existe).
+        Esperado: 404.
+
+ CP-14  POST con categoriaID 5 (existe pero esta inactiva).
+        Esperado: 400  "La categoria seleccionada no esta activa."
+
+ CP-15  POST con categoriaID 0 o negativo.
+        Esperado: 400  "Elegi una categoria valida."
+
+ CP-16  POST sin categoriaID.
+        Esperado: 400  "La categoria es obligatoria."
+
+ CP-17  POST enviando "estadoID": 2 (el cliente no puede enviar el estado).
+        Esperado: 400 indicando que el estado y la fecha los asigna el
+        sistema.
+
+ CP-18  POST enviando "fechaRegistro": "2020-01-01T00:00:00".
+        Esperado: 400 (mismo motivo que CP-17).
+
+ CP-19  POST con JSON mal formado (por ejemplo falta una llave).
+        Esperado: 400 con mensaje de formato invalido.
+
+ CP-20  POST con "categoriaID": "abc" (tipo incorrecto).
+        Esperado: 400 con mensaje de formato invalido.
+
+ CP-21  POST con Content-Type distinto de application/json (text/plain).
+        Esperado: 415 en el formato estandar {estado, mensaje}.
+
+ --- CONSULTAR RECLAMOS -------------------------------------------------
+ CP-22  GET /api/reclamos (antes de registrar alguno)
+        Esperado: 200 con lista vacia [].
+
+ CP-23  GET /api/reclamos (despues de los POST validos)
+        Esperado: 200. Cada reclamo trae los 11 campos: reclamoID,
+        numeroReclamo, nombreSolicitante, documento, asunto, categoriaID,
+        categoriaNombre, descripcion, estadoID, estadoNombre, fechaRegistro.
+        Orden ascendente por reclamoID. Los acentos se ven bien (sin \u00XX).
+
+ CP-24  GET /api/reclamos/{id} con el id devuelto por el POST (ej. 1)
+        Esperado: 200. El contenido es identico al que devolvio el POST.
+
+ CP-25  GET /api/reclamos/999999
+        Esperado: 404.
+
+ --- RUTAS Y METODOS ----------------------------------------------------
+ CP-26  GET /api/nada
+        Esperado: 404 en el formato estandar {estado, mensaje}.
+
+ CP-27  DELETE /api/reclamos   (tambien PUT /api/reclamos/1,
+        PATCH /api/reclamos/1, POST /api/categorias, POST /api/estados)
+        Esperado: 405 en el formato estandar (no existen esos endpoints).
+
+ --- BASE DE DATOS CAIDA (opcional) -------------------------------------
+ CP-28  Detener la API, editar Final_VB\appsettings.json poniendo un
+        servidor inexistente (ej.  Server=localhost\NOEXISTE;...) y agregar
+        Connect Timeout=3 a la cadena. Levantar la API y llamar a
+        GET /api/categorias.
+        Esperado: 503 con mensaje generico, sin detalles internos
+        (el detalle tecnico solo queda en el log de la consola).
+        IMPORTANTE: volver a dejar la cadena original despues de la prueba:
+        Server=localhost\SQLEXPRESS;Database=ReclamosDB;Trusted_Connection=True;TrustServerCertificate=True;
+
+---------------------------------------------------------------------
+ 7. DEJAR LA BASE COMO NUEVA (para repetir las pruebas desde cero)
+---------------------------------------------------------------------
+ Si se quiere que el primer reclamo vuelva a ser el numero 000001:
+
+     sqlcmd -S localhost\SQLEXPRESS -E -C -d ReclamosDB -Q "DELETE FROM dbo.Reclamos; DBCC CHECKIDENT ('dbo.Reclamos', RESEED, 0);"
+
+ Esto borra solo los reclamos; las categorias y el estado Pendiente se
+ mantienen.
+
+---------------------------------------------------------------------
+ 8. PROBLEMAS FRECUENTES
+---------------------------------------------------------------------
+ - "Cannot open database ReclamosDB" / error 503 al llamar a la API:
+   no se ejecuto el script del paso 3, o la instancia de SQL Server tiene
+   otro nombre (ver paso 1).
+ - El puerto 5110 esta ocupado: cerrar la otra aplicacion que lo usa.
+ - "dotnet" no se reconoce: falta instalar el .NET 10 SDK.
+ - Los acentos de los datos iniciales se ven raros: volver a correr el
+   script con la opcion -f 65001 (paso 3).
+=====================================================================
