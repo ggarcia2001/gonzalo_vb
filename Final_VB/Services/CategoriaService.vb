@@ -22,7 +22,6 @@ Namespace Services
         Public Async Function GetByIdAsync(id As Integer) As Task(Of CategoriaDto) Implements ICategoriaService.GetByIdAsync
             Dim categoria As CategoriaReclamo = Await _categoriaRepository.GetActivaByIdAsync(id)
             If categoria Is Nothing Then
-                ' Mismo mensaje si no existe o si esta inactiva: no se revela el motivo
                 Throw New NotFoundException($"No encontramos la categoría con id {id}.")
             End If
             Return AplanarCategoria(categoria)

@@ -9,7 +9,6 @@ Namespace Services
     Public Class ReclamoService
         Implements IReclamoService
 
-        ' Estado que el sistema le asigna a todo reclamo nuevo
         Private Const EstadoInicial As String = "Pendiente"
 
         Private ReadOnly _reclamoRepository As IReclamoRepository
@@ -40,7 +39,6 @@ Namespace Services
         End Function
 
         Public Async Function CrearAsync(dto As ReclamoCreateDto) As Task(Of ReclamoDto) Implements IReclamoService.CrearAsync
-            ' El estado y la fecha los asigna el sistema, el cliente no puede mandarlos
             If dto.EstadoID.HasValue OrElse dto.FechaRegistro.HasValue Then
                 Throw New BadRequestException("El estado y la fecha de registro los asigna el sistema, no se pueden enviar.")
             End If
@@ -56,7 +54,6 @@ Namespace Services
             End If
             Dim categoriaId As Integer = dto.CategoriaID.Value
 
-            ' Lookup sin filtrar por estado para distinguir inexistente (404) de inactiva (400)
             Dim categoria As CategoriaReclamo = Await _categoriaRepository.GetByIdAsync(categoriaId)
             If categoria Is Nothing Then
                 Throw New NotFoundException($"No encontramos la categoría con id {categoriaId}.")
@@ -65,18 +62,15 @@ Namespace Services
                 Throw New BadRequestException("La categoría seleccionada no está activa.")
             End If
 
-            ' El estado inicial se busca por descripcion, nunca por un id fijo
             Dim pendiente As EstadoReclamo = Await _estadoRepository.GetByDescripcionAsync(EstadoInicial)
             If pendiente Is Nothing Then
                 _logger.LogError("No existe el estado inicial '{Estado}' en EstadosReclamos, no se puede registrar el reclamo.", EstadoInicial)
                 Throw New InvalidOperationException($"No existe el estado inicial '{EstadoInicial}'.")
             End If
 
-            ' La columna es datetime: se trunca a segundos para que el POST y un GET posterior devuelvan lo mismo
             Dim ahora As DateTime = DateTime.Now
             ahora = ahora.AddTicks(-(ahora.Ticks Mod TimeSpan.TicksPerSecond))
 
-            ' Solo se asignan las claves foraneas, nunca las propiedades de navegacion
             Dim reclamo As New Reclamo With {
                 .NumeroReclamo = String.Empty,
                 .NombreSolicitante = nombreSolicitante,
@@ -93,7 +87,6 @@ Namespace Services
 
             Dim creado As Reclamo = Await _reclamoRepository.AgregarAsync(reclamo, generarNumero)
 
-            ' Se vuelve a leer para devolver exactamente lo mismo que el GET (con nombres de categoria y estado)
             Dim resultado As ReclamoDto = Await _reclamoRepository.GetByIdAsync(creado.ReclamoID)
             If resultado Is Nothing Then
                 Throw New InvalidOperationException($"No se pudo leer el reclamo {creado.ReclamoID} recién creado.")

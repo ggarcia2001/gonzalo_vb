@@ -1,6 +1,5 @@
 Namespace Models
 
-    ' Reclamo registrado por un solicitante (tabla Reclamos)
     Public Class Reclamo
 
         Public Property ReclamoID As Integer
@@ -13,7 +12,6 @@ Namespace Models
         Public Property EstadoID As Integer
         Public Property FechaRegistro As DateTime
 
-        ' Propiedades de navegacion
         Public Property Categoria As CategoriaReclamo
         Public Property Estado As EstadoReclamo
 

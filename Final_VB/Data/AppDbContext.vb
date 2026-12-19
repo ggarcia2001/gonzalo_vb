@@ -3,7 +3,6 @@ Imports Microsoft.EntityFrameworkCore
 
 Namespace Data
 
-    ' Contexto de EF Core. El mapeo es explicito para que coincida exactamente con Scripts\ReclamosDB.sql
     Public Class AppDbContext
         Inherits DbContext
 

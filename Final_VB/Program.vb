@@ -42,7 +42,6 @@ Module Program
 
         Dim app As WebApplication = builder.Build()
 
-        ' El middleware de errores va primero para capturar todo lo que pase despues
         app.UseMiddleware(Of ManejoErroresMiddleware)()
 
         If app.Environment.IsDevelopment() Then
@@ -56,7 +55,6 @@ Module Program
         app.Run()
     End Sub
 
-    ' Arma el cuerpo de los 400 de validacion con el mismo formato que el resto de los errores
     Private Function CrearRespuestaValidacion(contexto As ActionContext) As IActionResult
         Dim errores As New List(Of String)()
 

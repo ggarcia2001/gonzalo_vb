@@ -1,6 +1,5 @@
 Namespace DTOs
 
-    ' Reclamo tal como se devuelve en la API (con los nombres de categoria y estado ya resueltos)
     Public Class ReclamoDto
 
         Public Property ReclamoID As Integer

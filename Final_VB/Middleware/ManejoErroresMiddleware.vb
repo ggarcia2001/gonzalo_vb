@@ -6,7 +6,6 @@ Imports Microsoft.Extensions.Logging
 
 Namespace Middleware
 
-    ' Atrapa las excepciones de toda la API y las traduce a respuestas con el formato { estado, mensaje }
     Public Class ManejoErroresMiddleware
 
         Private Const MensajeErrorInesperado As String = "Ocurrió un error inesperado. Intentá de nuevo más tarde."
@@ -72,7 +71,6 @@ Namespace Middleware
                 Registrar(context, excepcion, codigo, esperado)
             End If
 
-            ' Respuestas 4xx sin cuerpo (ruta inexistente, metodo no permitido, etc.) se reescriben con el formato estandar
             If codigo = 0 AndAlso context.Response.StatusCode >= 400 AndAlso Not context.Response.HasStarted AndAlso context.Response.ContentType Is Nothing Then
                 codigo = context.Response.StatusCode
                 mensaje = ObtenerMensajeEstandar(codigo)
@@ -83,7 +81,6 @@ Namespace Middleware
             End If
         End Function
 
-        ' El TraceId queda solo en el log, nunca en el cuerpo de la respuesta
         Private Sub Registrar(context As HttpContext, excepcion As Exception, codigo As Integer, esperado As Boolean)
             If esperado Then
                 _logger.LogWarning("Error {Codigo} en {Metodo} {Ruta}: {Mensaje} (TraceId {TraceId})",
